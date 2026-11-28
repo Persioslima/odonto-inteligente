@@ -1,0 +1,11 @@
+idPaciente,nomeCompleto,dataNascimento,telefone,email,cidade,estado,situacao,dataCadastro,idUsuarioCadastro
+PAC001,Mariana Alves,1983-02-15,CONTATO-SIMULADO-001,paciente001@example.com,Praia Grande,SP,ATIVO,2026-11-11T09:00:00,USR001
+PAC002,Rafael Martins,1986-03-15,CONTATO-SIMULADO-002,paciente002@example.com,Santos,SP,ATIVO,2026-11-12T09:00:00,USR002
+PAC003,Camila Ribeiro,1989-04-15,CONTATO-SIMULADO-003,paciente003@example.com,São Vicente,SP,ATIVO,2026-11-13T09:00:00,USR001
+PAC004,Lucas Ferreira,1992-05-15,CONTATO-SIMULADO-004,paciente004@example.com,Praia Grande,SP,ATIVO,2026-11-14T09:00:00,USR002
+PAC005,Patricia Gomes,1995-06-15,CONTATO-SIMULADO-005,paciente005@example.com,Santos,SP,ATIVO,2026-11-15T09:00:00,USR001
+PAC006,Bruno Almeida,1998-07-15,CONTATO-SIMULADO-006,paciente006@example.com,São Vicente,SP,ATIVO,2026-11-16T09:00:00,USR002
+PAC007,Fernanda Costa,2001-08-15,CONTATO-SIMULADO-007,paciente007@example.com,Praia Grande,SP,ATIVO,2026-11-17T09:00:00,USR001
+PAC008,Ricardo Santos,2004-09-15,CONTATO-SIMULADO-008,paciente008@example.com,Santos,SP,ATIVO,2026-11-18T09:00:00,USR002
+PAC009,Juliana Rocha,2007-01-15,CONTATO-SIMULADO-009,paciente009@example.com,São Vicente,SP,ATIVO,2026-11-19T09:00:00,USR001
+PAC010,Eduardo Lima,2010-02-15,CONTATO-SIMULADO-010,paciente010@example.com,Praia Grande,SP,INATIVO,2026-11-20T09:00:00,USR002
