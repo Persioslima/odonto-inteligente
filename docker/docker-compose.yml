@@ -1,0 +1,18 @@
+name: odonto-inteligente
+
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: odonto-mongodb
+    ports:
+      - "127.0.0.1:${MONGO_PORT}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - odonto-dados:/data/db
+
+volumes:
+  odonto-dados:
+    external: true
+    name: docker_odonto_dados
