@@ -1,10 +1,11 @@
 package com.odonto.inteligente.controller;
 
+import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.service.PacienteService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/pacientes")
@@ -23,5 +24,22 @@ public class PacienteController {
                 "relatorios/pacientes.csv");
 
         return ResponseEntity.ok(quantidadeImportada);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PacienteRespostaDto>> listarPacientes() {
+
+        var pacientes = pacienteService.listarPacientes();
+
+        return ResponseEntity.ok(pacientes);
+    }
+
+    @GetMapping("/{idPaciente}")
+    public ResponseEntity<PacienteRespostaDto> buscarPacientePorId(
+            @PathVariable String idPaciente) {
+
+        var paciente = pacienteService.buscarPacientePorId(idPaciente);
+
+        return ResponseEntity.ok(paciente);
     }
 }
