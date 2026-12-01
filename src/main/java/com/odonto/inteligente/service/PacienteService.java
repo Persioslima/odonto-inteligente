@@ -1,12 +1,14 @@
 package com.odonto.inteligente.service;
 
 import com.odonto.inteligente.domain.PacienteDomain;
+import com.odonto.inteligente.dto.CriarPacienteDto;
 import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.entity.PacienteEntity;
 import com.odonto.inteligente.exception.PacienteNaoEncontradoException;
 import com.odonto.inteligente.repository.PacienteRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -14,12 +16,15 @@ public class PacienteService {
 
     private final RelatorioService relatorioService;
     private final PacienteRepository pacienteRepository;
+    private final SequenciaService sequenciaService;
 
     public PacienteService(RelatorioService relatorioService,
-                           PacienteRepository pacienteRepository) {
+                           PacienteRepository pacienteRepository,
+                           SequenciaService sequenciaService) {
 
         this.relatorioService = relatorioService;
         this.pacienteRepository = pacienteRepository;
+        this.sequenciaService = sequenciaService;
     }
 
     public int importarPacientes(String caminhoRelatorio) {
@@ -91,5 +96,47 @@ public class PacienteService {
                 ));
 
         return converterParaDto(paciente);
+    }
+
+    private void sincronizarSequenciaPacientes() {
+
+        var maiorNumero = pacienteRepository.findAll()
+                .stream()
+                .map(PacienteEntity::getIdPaciente)
+                .filter(id-> id != null && id.matches("PAC[0-9]+"))
+                .mapToLong(id-> Long.parseLong(id.substring(3)))
+                .max()
+                .orElse(0L);
+
+        sequenciaService.sincronizarSequencia("pacientes", maiorNumero);
+    }
+
+    private String gerarIdPaciente() {
+
+        sincronizarSequenciaPacientes();
+
+        var numero = sequenciaService.gerarSequencia("pacientes");
+
+        return String.format("PAC%03d", numero);
+    }
+
+    public PacienteRespostaDto criarPaciente(CriarPacienteDto dto) {
+
+        var paciente = new PacienteEntity();
+
+        paciente.setIdPaciente(gerarIdPaciente());
+        paciente.setNomeCompleto(dto.nomeCompleto());
+        paciente.setDataNascimento(dto.dataNascimento());
+        paciente.setTelefone(dto.telefone());
+        paciente.setEmail(dto.email());
+        paciente.setCidade(dto.cidade());
+        paciente.setEstado(dto.estado());
+        paciente.setSituacao("ATIVO");
+        paciente.setDataCadastro(LocalDateTime.now());
+        paciente.setIdUsuarioCadastro("SISTEMA");
+
+        var pacienteSalvo = pacienteRepository.insert(paciente);
+
+        return converterParaDto(pacienteSalvo);
     }
 }

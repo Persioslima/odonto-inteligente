@@ -1,10 +1,13 @@
 package com.odonto.inteligente.controller;
 
+import com.odonto.inteligente.dto.CriarPacienteDto;
 import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.service.PacienteService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -41,5 +44,16 @@ public class PacienteController {
         var paciente = pacienteService.buscarPacientePorId(idPaciente);
 
         return ResponseEntity.ok(paciente);
+    }
+
+    @PostMapping
+    public ResponseEntity<PacienteRespostaDto> criarPaciente(
+            @RequestBody @Valid CriarPacienteDto dto) {
+
+        var paciente = pacienteService.criarPaciente(dto);
+
+        return ResponseEntity
+                .created(URI.create("/pacientes/"+ paciente.idPaciente()))
+                .body(paciente);
     }
 }
