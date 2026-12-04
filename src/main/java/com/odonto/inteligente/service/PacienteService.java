@@ -1,6 +1,7 @@
 package com.odonto.inteligente.service;
 
 import com.odonto.inteligente.domain.PacienteDomain;
+import com.odonto.inteligente.dto.AtualizarPacienteDto;
 import com.odonto.inteligente.dto.CriarPacienteDto;
 import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.entity.PacienteEntity;
@@ -138,5 +139,24 @@ public class PacienteService {
         var pacienteSalvo = pacienteRepository.insert(paciente);
 
         return converterParaDto(pacienteSalvo);
+    }
+
+    public PacienteRespostaDto atualizarPaciente(
+            String idPaciente,
+            AtualizarPacienteDto dto) {
+         var paciente = pacienteRepository.findById(idPaciente)
+                 .orElseThrow(()->new PacienteNaoEncontradoException(
+                         "Paciente não encontrado com id"));
+
+        paciente.setNomeCompleto(dto.nomeCompleto());
+        paciente.setDataNascimento(dto.dataNascimento());
+        paciente.setTelefone(dto.telefone());
+        paciente.setEmail(dto.email());
+        paciente.setCidade(dto.cidade());
+        paciente.setEstado(dto.estado());
+
+        var pacienteAtualizado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteAtualizado);
     }
 }

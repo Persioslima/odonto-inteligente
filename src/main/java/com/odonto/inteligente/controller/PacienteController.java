@@ -1,5 +1,6 @@
 package com.odonto.inteligente.controller;
 
+import com.odonto.inteligente.dto.AtualizarPacienteDto;
 import com.odonto.inteligente.dto.CriarPacienteDto;
 import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.service.PacienteService;
@@ -55,5 +56,15 @@ public class PacienteController {
         return ResponseEntity
                 .created(URI.create("/pacientes/"+ paciente.idPaciente()))
                 .body(paciente);
+    }
+
+    @PutMapping("/{idPaciente}")
+    public ResponseEntity<PacienteRespostaDto> atualizarPaciente(
+            @PathVariable String idPaciente,
+            @RequestBody @Valid AtualizarPacienteDto dto) {
+
+        var paciente = pacienteService.atualizarPaciente(idPaciente, dto);
+
+        return ResponseEntity.ok(paciente);
     }
 }
