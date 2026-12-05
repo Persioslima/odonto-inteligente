@@ -1,5 +1,7 @@
 package com.odonto.inteligente.dto;
 
+import com.odonto.inteligente.enums.SituacaoPaciente;
+
 import java.time.LocalDate;
 
 public record PacienteRespostaDto(
@@ -10,6 +12,6 @@ public record PacienteRespostaDto(
         String email,
         String cidade,
         String estado,
-        String situacao
+        SituacaoPaciente situacao
 ) {
 }

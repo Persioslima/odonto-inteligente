@@ -5,6 +5,7 @@ import com.odonto.inteligente.dto.AtualizarPacienteDto;
 import com.odonto.inteligente.dto.CriarPacienteDto;
 import com.odonto.inteligente.dto.PacienteRespostaDto;
 import com.odonto.inteligente.entity.PacienteEntity;
+import com.odonto.inteligente.enums.SituacaoPaciente;
 import com.odonto.inteligente.exception.PacienteNaoEncontradoException;
 import com.odonto.inteligente.repository.PacienteRepository;
 import org.springframework.stereotype.Service;
@@ -41,12 +42,102 @@ public class PacienteService {
                 var pacienteEntity = converterParaEntity(paciente);
 
                 pacienteRepository.insert(pacienteEntity);
-
                 quantidadeImportada++;
             }
         }
 
         return quantidadeImportada;
+    }
+
+    public List<PacienteRespostaDto> listarPacientes() {
+
+        return pacienteRepository.findAll()
+                .stream()
+                .map(this::converterParaDto)
+                .toList();
+    }
+
+    public PacienteRespostaDto buscarPacientePorId(String idPaciente) {
+
+        var paciente = buscarPacienteOuFalhar(idPaciente);
+
+        return converterParaDto(paciente);
+    }
+
+    public PacienteRespostaDto criarPaciente(CriarPacienteDto dto) {
+
+        var paciente = new PacienteEntity();
+
+        paciente.setIdPaciente(gerarIdPaciente());
+        paciente.setNomeCompleto(dto.nomeCompleto());
+        paciente.setDataNascimento(dto.dataNascimento());
+        paciente.setTelefone(dto.telefone());
+        paciente.setEmail(dto.email());
+        paciente.setCidade(dto.cidade());
+        paciente.setEstado(dto.estado());
+        paciente.setSituacao(SituacaoPaciente.ATIVO);
+        paciente.setDataCadastro(LocalDateTime.now());
+        paciente.setIdUsuarioCadastro("SISTEMA");
+
+        var pacienteSalvo = pacienteRepository.insert(paciente);
+
+        return converterParaDto(pacienteSalvo);
+    }
+
+    public PacienteRespostaDto atualizarPaciente(
+            String idPaciente,
+            AtualizarPacienteDto dto) {
+
+        var paciente = buscarPacienteOuFalhar(idPaciente);
+
+        paciente.setNomeCompleto(dto.nomeCompleto());
+        paciente.setDataNascimento(dto.dataNascimento());
+        paciente.setTelefone(dto.telefone());
+        paciente.setEmail(dto.email());
+        paciente.setCidade(dto.cidade());
+        paciente.setEstado(dto.estado());
+
+        var pacienteAtualizado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteAtualizado);
+    }
+
+    public PacienteRespostaDto inativarPaciente(String idPaciente) {
+
+        var paciente = buscarPacienteOuFalhar(idPaciente);
+
+        if (paciente.getSituacao() == SituacaoPaciente.INATIVO) {
+            return converterParaDto(paciente);
+        }
+
+        paciente.setSituacao(SituacaoPaciente.INATIVO);
+
+        var pacienteInativado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteInativado);
+    }
+
+    public PacienteRespostaDto reativarPaciente(String idPaciente) {
+
+        var paciente = buscarPacienteOuFalhar(idPaciente);
+
+        if (paciente.getSituacao() == SituacaoPaciente.ATIVO) {
+            return converterParaDto(paciente);
+        }
+
+        paciente.setSituacao(SituacaoPaciente.ATIVO);
+
+        var pacienteReativado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteReativado);
+    }
+
+    private PacienteEntity buscarPacienteOuFalhar(String idPaciente) {
+
+        return pacienteRepository.findById(idPaciente)
+                .orElseThrow(() -> new PacienteNaoEncontradoException(
+                        "Paciente não encontrado com o ID: " + idPaciente
+                ));
     }
 
     private PacienteEntity converterParaEntity(PacienteDomain paciente) {
@@ -67,14 +158,6 @@ public class PacienteService {
         return entity;
     }
 
-    public List<PacienteRespostaDto> listarPacientes() {
-
-        return pacienteRepository.findAll()
-                .stream()
-                .map(this::converterParaDto)
-                .toList();
-    }
-
     private PacienteRespostaDto converterParaDto(PacienteEntity paciente) {
 
         return new PacienteRespostaDto(
@@ -89,23 +172,13 @@ public class PacienteService {
         );
     }
 
-    public PacienteRespostaDto buscarPacientePorId(String idPaciente) {
-
-        var paciente = pacienteRepository.findById(idPaciente)
-                .orElseThrow(() -> new PacienteNaoEncontradoException(
-                        "Paciente não encontrado com o ID: " + idPaciente
-                ));
-
-        return converterParaDto(paciente);
-    }
-
     private void sincronizarSequenciaPacientes() {
 
         var maiorNumero = pacienteRepository.findAll()
                 .stream()
                 .map(PacienteEntity::getIdPaciente)
-                .filter(id-> id != null && id.matches("PAC[0-9]+"))
-                .mapToLong(id-> Long.parseLong(id.substring(3)))
+                .filter(id -> id != null && id.matches("PAC[0-9]+"))
+                .mapToLong(id -> Long.parseLong(id.substring(3)))
                 .max()
                 .orElse(0L);
 
@@ -119,80 +192,5 @@ public class PacienteService {
         var numero = sequenciaService.gerarSequencia("pacientes");
 
         return String.format("PAC%03d", numero);
-    }
-
-    public PacienteRespostaDto criarPaciente(CriarPacienteDto dto) {
-
-        var paciente = new PacienteEntity();
-
-        paciente.setIdPaciente(gerarIdPaciente());
-        paciente.setNomeCompleto(dto.nomeCompleto());
-        paciente.setDataNascimento(dto.dataNascimento());
-        paciente.setTelefone(dto.telefone());
-        paciente.setEmail(dto.email());
-        paciente.setCidade(dto.cidade());
-        paciente.setEstado(dto.estado());
-        paciente.setSituacao("ATIVO");
-        paciente.setDataCadastro(LocalDateTime.now());
-        paciente.setIdUsuarioCadastro("SISTEMA");
-
-        var pacienteSalvo = pacienteRepository.insert(paciente);
-
-        return converterParaDto(pacienteSalvo);
-    }
-
-    public PacienteRespostaDto atualizarPaciente(
-            String idPaciente,
-            AtualizarPacienteDto dto) {
-         var paciente = pacienteRepository.findById(idPaciente)
-                 .orElseThrow(()->new PacienteNaoEncontradoException(
-                         "Paciente não encontrado com id"));
-
-        paciente.setNomeCompleto(dto.nomeCompleto());
-        paciente.setDataNascimento(dto.dataNascimento());
-        paciente.setTelefone(dto.telefone());
-        paciente.setEmail(dto.email());
-        paciente.setCidade(dto.cidade());
-        paciente.setEstado(dto.estado());
-
-        var pacienteAtualizado = pacienteRepository.save(paciente);
-
-        return converterParaDto(pacienteAtualizado);
-    }
-
-    public PacienteRespostaDto inativarPaciente( String idPaciente) {
-
-        var paciente = pacienteRepository.findById(idPaciente)
-                .orElseThrow(()->new PacienteNaoEncontradoException(
-                        "Paciente não encontrado com ID: "+ idPaciente));
-
-        if ("INATIVO".equals(paciente.getSituacao())) {
-
-            return converterParaDto(paciente);
-        }
-
-        paciente.setSituacao("INATIVO");
-
-        var pacienteInativado = pacienteRepository.save(paciente);
-
-        return converterParaDto(pacienteInativado);
-    }
-
-    public PacienteRespostaDto retivarPaciente(String idPaciente) {
-
-        var paciente = pacienteRepository.findById(idPaciente)
-                .orElseThrow(()->new PacienteNaoEncontradoException(
-                        "Paciente não encontrado com ID: "+ idPaciente));
-
-        if ("ATIVO".equals(paciente.getSituacao())) {
-
-            converterParaDto(paciente);
-        }
-
-        paciente.setSituacao("ATIVO");
-
-        var pacienteReativado = pacienteRepository.save(paciente);
-
-        return converterParaDto(pacienteReativado);
     }
 }

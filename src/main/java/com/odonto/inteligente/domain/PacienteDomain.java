@@ -1,5 +1,6 @@
 package com.odonto.inteligente.domain;
 
+import com.odonto.inteligente.enums.SituacaoPaciente;
 import com.opencsv.bean.CsvBindByName;
 import com.opencsv.bean.CsvDate;
 
@@ -31,7 +32,7 @@ public class PacienteDomain {
     private String estado;
 
     @CsvBindByName(column = "situacao")
-    private String situacao;
+    private SituacaoPaciente situacao;
 
     @CsvBindByName(column = "dataCadastro")
     @CsvDate("uuuu-MM-dd'T'HH:mm:ss")
@@ -99,11 +100,11 @@ public class PacienteDomain {
         this.estado = estado;
     }
 
-    public String getSituacao() {
+    public SituacaoPaciente getSituacao() {
         return situacao;
     }
 
-    public void setSituacao(String situacao) {
+    public void setSituacao(SituacaoPaciente situacao) {
         this.situacao = situacao;
     }
 

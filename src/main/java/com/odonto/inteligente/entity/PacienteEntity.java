@@ -1,5 +1,6 @@
 package com.odonto.inteligente.entity;
 
+import com.odonto.inteligente.enums.SituacaoPaciente;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -18,7 +19,7 @@ public class PacienteEntity {
     private String email;
     private String cidade;
     private String estado;
-    private String situacao;
+    private SituacaoPaciente situacao;
     private LocalDateTime dataCadastro;
     private String idUsuarioCadastro;
 
@@ -81,11 +82,11 @@ public class PacienteEntity {
         this.estado = estado;
     }
 
-    public String getSituacao() {
+    public SituacaoPaciente getSituacao() {
         return situacao;
     }
 
-    public void setSituacao(String situacao) {
+    public void setSituacao(SituacaoPaciente situacao) {
         this.situacao = situacao;
     }
 

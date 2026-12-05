@@ -81,7 +81,7 @@ public class PacienteController {
     public ResponseEntity<PacienteRespostaDto> reativarPaciente(
             @PathVariable String idPaciente) {
 
-        var paciente = pacienteService.retivarPaciente(idPaciente);
+        var paciente = pacienteService.reativarPaciente(idPaciente);
 
         return ResponseEntity.ok(paciente);
     }
