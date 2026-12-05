@@ -177,4 +177,22 @@ public class PacienteService {
 
         return converterParaDto(pacienteInativado);
     }
+
+    public PacienteRespostaDto retivarPaciente(String idPaciente) {
+
+        var paciente = pacienteRepository.findById(idPaciente)
+                .orElseThrow(()->new PacienteNaoEncontradoException(
+                        "Paciente não encontrado com ID: "+ idPaciente));
+
+        if ("ATIVO".equals(paciente.getSituacao())) {
+
+            converterParaDto(paciente);
+        }
+
+        paciente.setSituacao("ATIVO");
+
+        var pacienteReativado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteReativado);
+    }
 }

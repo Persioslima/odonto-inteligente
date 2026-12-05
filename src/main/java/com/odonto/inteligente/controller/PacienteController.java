@@ -76,4 +76,13 @@ public class PacienteController {
 
         return ResponseEntity.ok(paciente);
     }
+
+    @PatchMapping("/{idPaciente}/reativar")
+    public ResponseEntity<PacienteRespostaDto> reativarPaciente(
+            @PathVariable String idPaciente) {
+
+        var paciente = pacienteService.retivarPaciente(idPaciente);
+
+        return ResponseEntity.ok(paciente);
+    }
 }
