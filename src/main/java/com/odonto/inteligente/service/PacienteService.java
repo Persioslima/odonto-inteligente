@@ -159,4 +159,22 @@ public class PacienteService {
 
         return converterParaDto(pacienteAtualizado);
     }
+
+    public PacienteRespostaDto inativarPaciente( String idPaciente) {
+
+        var paciente = pacienteRepository.findById(idPaciente)
+                .orElseThrow(()->new PacienteNaoEncontradoException(
+                        "Paciente não encontrado com ID: "+ idPaciente));
+
+        if ("INATIVO".equals(paciente.getSituacao())) {
+
+            return converterParaDto(paciente);
+        }
+
+        paciente.setSituacao("INATIVO");
+
+        var pacienteInativado = pacienteRepository.save(paciente);
+
+        return converterParaDto(pacienteInativado);
+    }
 }
